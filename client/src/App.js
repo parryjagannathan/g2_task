@@ -96,107 +96,84 @@ const App = () => {
   };
 
   const handleExport = () => {
-    // prettier-ignore
     const csvData = columns.map((c) => `"${c.headerName}"`).join(",") + "\n" +
-
-    rowData.map((r) => columns.map((c) => `"${r[c.field]}"`).join(",")).join("\n");
-
+      rowData.map((r) => columns.map((c) => `"${r[c.field] || ''}"`).join(",")).join("\n");
+    
     const blob = new Blob([csvData], { type: "text/csv;charset=utf-8" });
-    saveAs(blob, "export-data.csv");
+    saveAs(blob, "financial_data.csv");
   };
 
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        flexDirection: "column",
-        alignItems: "center",
-        height: "100vh",
-        width: "80vw",
-        margin: "0 auto",
-      }}
-    >
-      <h1>Client Assessment</h1>
-      <form onSubmit={handleSubmit}>
-        <Grid container spacing={2}>
-          <Grid item xs={12}>
-            <Stack spacing={2} direction="row">
-              <FormControl sx={{ minWidth: 150 }} size="small">
-                <InputLabel id="account-label">Select Account</InputLabel>
-                <Select
-                  labelId="account-label"
-                  id="account-select"
-                  value={selectedAccount}
-                  label="Account"
-                  autoWidth
-                  onChange={(event) => setSelectedAccount(event.target.value)}
-                >
-                  {accounts.map((acc) => (
-                    <MenuItem key={acc.account_id} value={acc.account_id}>
-                      {acc.account_name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <FormControl sx={{ minWidth: 150 }} size="small">
-                <InputLabel id="business-unit-label">
-                  Select Business Unit
-                </InputLabel>
-                <Select
-                  labelId="business-unit-label"
-                  id="business-unit-select"
-                  value={selectedBusinessUnit}
-                  label="Business Unit"
-                  autoWidth
-                  onChange={(event) =>
-                    setSelectedBusinessUnit(event.target.value)
-                  }
-                >
-                  {businessUnits.map((bu) => (
-                    <MenuItem
-                      key={bu.business_unit_id}
-                      value={bu.business_unit_id}
-                    >
-                      {bu.business_unit_name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-
-              <Button
-                variant="contained"
-                type="submit"
-                disabled={!selectedAccount || !selectedBusinessUnit}
+    <div style={{ padding: 20 }}>
+      <Stack spacing={2}>
+        <Grid container spacing={2} alignItems="center">
+          <Grid item xs={12} sm={4}>
+            <FormControl fullWidth>
+              <InputLabel>Account</InputLabel>
+              <Select
+                value={selectedAccount}
+                onChange={(e) => setSelectedAccount(e.target.value)}
+                label="Account"
               >
-                Submit
-              </Button>
-
-              <Button
-                variant="contained"
-                onClick={handleExport}
-                disabled={rowData.length === 0}
+                {accounts.map((account) => (
+                  <MenuItem key={account.account_id} value={account.account_name}>
+                    {account.account_name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Grid>
+          <Grid item xs={12} sm={4}>
+            <FormControl fullWidth>
+              <InputLabel>Business Unit</InputLabel>
+              <Select
+                value={selectedBusinessUnit}
+                onChange={(e) => setSelectedBusinessUnit(e.target.value)}
+                label="Business Unit"
               >
-                Export to Excel
-              </Button>
-            </Stack>
+                {businessUnits.map((bu) => (
+                  <MenuItem key={bu.business_unit_id} value={bu.business_unit_name}>
+                    {bu.business_unit_name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Grid>
+          <Grid item xs={12} sm={2}>
+            <Button
+              variant="contained"
+              onClick={handleSubmit}
+              fullWidth
+              disabled={!selectedAccount || !selectedBusinessUnit}
+            >
+              Submit
+            </Button>
+          </Grid>
+          <Grid item xs={12} sm={2}>
+            <Button
+              variant="outlined"
+              onClick={handleExport}
+              fullWidth
+              disabled={rowData.length === 0}
+            >
+              Export CSV
+            </Button>
           </Grid>
         </Grid>
-      </form>
-      <div
-        style={{ height: 400, width: "100%", marginTop: 10, marginBottom: 10 }}
-      >
-        <DataGrid
-          slots={{
-            loadingOverlay: LinearProgress,
-          }}
-          loading={loading}
-          rows={rowData}
-          columns={columns}
-          pageSize={5}
-        />
-      </div>
+        
+        {loading && <LinearProgress />}
+        
+        <div style={{ height: 600, width: '100%' }}>
+          <DataGrid
+            rows={rowData}
+            columns={columns}
+            pageSize={25}
+            rowsPerPageOptions={[25, 50, 100]}
+            disableSelectionOnClick
+            getRowId={(row) => row.id || Math.random()}
+          />
+        </div>
+      </Stack>
     </div>
   );
 };
